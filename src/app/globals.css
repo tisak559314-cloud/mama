@@ -1,26 +1,339 @@
 @import "tailwindcss";
 
+/* Design tokens — see DESIGN.md. Black page, flat pastel sticker-cards, 2px black strokes, springy motion. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page: #000000;
+  --ink: #000000;
+  --card: #ffffff;
+  --white: #ffffff;
+  --black: #000000;
+  --muted: #555555;
+
+  --violet: #e9ccff;
+  --violet-soft: #f8f0ff;
+  --purple: #5c4ade;
+  --purple-hover: #4a3bc4;
+  --yellow: #ffd731;
+  --yellow-soft: #ffefad;
+  --blue: #4da2ff;
+  --glacier: #dceeff;
+  --green: #55db9c;
+  --green-soft: #99e9c4;
+  --orange: #fb4903;
+
+  --success: #1f7a52;
+  --warning: #a86400;
+  --danger: #c4290a;
+
+  --r-card: 2.5rem;
+  --r-tile: 1.875rem;
+  --gutter: 0.75rem;
+
+  --ease: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@supports (transition-timing-function: linear(0, 1)) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ease-bounce: linear(
+      0, 0.5737 7.6%, 0.8382 11.87%, 0.9463 14.19%, 1.0292 16.54%, 1.0886 18.97%, 1.1258 21.53%, 1.137 22.97%,
+      1.1424 24.48%, 1.1423 26.1%, 1.1366 27.86%, 1.1165 31.01%, 1.0507 38.62%, 1.0219 42.57%, 0.9995 46.99%,
+      0.9872 51.63%, 0.9842 58.77%, 1.0011 81.26%, 1
+    );
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (max-width: 639px) {
+  :root {
+    --r-card: 1.5rem;
+    --r-tile: 1.25rem;
+    --gutter: 0.5rem;
+  }
 }
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-purple: var(--purple);
+  --color-yellow: var(--yellow);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-blue: var(--blue);
+  --color-glacier: var(--glacier);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-orange: var(--orange);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* Aliases used by /admin */
+  --color-bg: var(--violet-soft);
+  --color-surface: var(--card);
+  --color-surface-2: var(--glacier);
+  --color-line: rgb(0 0 0 / 0.14);
+  --color-accent: var(--purple);
+  --color-accent-hover: var(--purple-hover);
+  --color-accent-soft: var(--violet);
+  --color-lilac: var(--violet);
+  --color-gold: var(--warning);
+
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-condensed);
+  --radius-card: var(--r-card);
+  --radius-tile: var(--r-tile);
+  --shadow-soft: 0 1px 0 rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.18);
+  --shadow-lift: 0 1px 0 rgb(0 0 0 / 0.06), 0 24px 60px -24px rgb(0 0 0 / 0.3);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--page);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #000;
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Component classes live in the components layer so Tailwind utilities can override them. */
+@layer components {
+/* ───────── Display type: condensed heavy caps, tight leading ───────── */
+.d {
+  font-family: var(--font-condensed), Impact, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  font-kerning: normal;
+}
+.d em {
+  font-style: italic;
+}
+.d-xl { font-size: clamp(4.25rem, 12.5vw, 12.5rem); }
+.d-l  { font-size: clamp(3.5rem, 9.4vw, 9.5rem); }
+.d-ml { font-size: clamp(3rem, 7vw, 6.875rem); }
+.d-m  { font-size: clamp(2.5rem, 4.6vw, 4.375rem); }
+.d-s  { font-size: clamp(1.75rem, 2.5vw, 2.375rem); line-height: 0.9; }
+.d-xs { font-size: 1.5rem; line-height: 0.92; }
+
+/* Sub-headline (the calm counterpart to the display caps) */
+.h-sm {
+  font-size: clamp(1.6rem, 3.3vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+/* One word on a sticker-plate. Padding is trimmed so the gap above the caps equals the gap below the baseline. */
+.plate {
+  display: inline-block;
+  background: var(--plate, var(--yellow));
+  border: 2px solid #000;
+  border-radius: 0.28em;
+  padding: 0.04em 0.2em 0.1em;
+  rotate: -2deg;
+  line-height: 1;
+}
+
+/* Hero wordmark: one line, sized to the card width (ratio measured from the font, see Hero.tsx). */
+.wordmark {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+  font-size: min(calc((100vw - var(--word-pad)) / var(--word-ratio)), 30rem);
+  line-height: 0.74;
+  padding-top: 0.04em;
+  white-space: nowrap;
+  text-align: center;
+  /* Measured: "DILMADAM" in Sofia Sans Extra Condensed 900 is 3.493em wide. Pad = page gutter + card padding. */
+  --word-pad: 6rem;
+  --word-ratio: 3.5;
+}
+.wordmark > span {
+  display: inline-block;
+  animation: roll-in 1.1s var(--ease-bounce) both;
+}
+@media (max-width: 1023px) {
+  .wordmark { --word-pad: 5rem; }
+}
+@media (max-width: 639px) {
+  .wordmark { --word-pad: 3rem; }
+}
+@keyframes roll-in {
+  from { translate: 0 105%; }
+  to { translate: 0 0; }
+}
+
+/* ───────── Flip button: dark/white pill rolls away, accent pill rolls in ───────── */
+.btn {
+  position: relative;
+  display: inline-flex;
+  perspective: 500px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.2s var(--ease);
+}
+.btn__face {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border: 2px solid #000;
+  border-radius: 999px;
+  padding: 0.7em 1.9em;
+  white-space: nowrap;
+  transition: rotate 0.8s var(--ease-bounce), translate 0.8s var(--ease-bounce), opacity 0.15s;
+}
+.btn--sm { font-size: 0.8125rem; }
+.btn--sm .btn__face { min-height: 2.75rem; padding: 0.5em 1.35em; }
+.btn--lg { font-size: 1rem; }
+.btn--lg .btn__face { min-height: 4rem; }
+.btn--dark .btn__front { background: #000; color: #fff; }
+.btn--light .btn__front { background: #fff; color: #000; }
+.btn--accent .btn__front { background: var(--btn-accent, var(--yellow)); color: #000; }
+.btn--accent .btn__back { background: #fff; }
+.btn__back {
+  position: absolute;
+  inset: 0;
+  background: var(--btn-accent, var(--yellow));
+  color: #000;
+  translate: 0 2em -6em;
+  rotate: 1 0 0 -90deg;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover .btn__front { rotate: 1 0 0 85deg; translate: 0 -2em -6em; opacity: 0; }
+  .btn:not(:disabled):hover .btn__back { translate: 0 0 0; rotate: 1 0 0 0deg; opacity: 1; }
+}
+.btn:active { scale: 0.955; }
+.btn:disabled { cursor: not-allowed; opacity: 0.6; }
+@media (max-width: 479px) {
+  .btn__face { white-space: normal; text-align: center; line-height: 1.15; }
+}
+
+/* ───────── Sticker surfaces ───────── */
+.tile {
+  border: 2px solid #000;
+  border-radius: var(--r-tile);
+}
+.lift {
+  transition: translate 0.6s var(--ease-bounce), rotate 0.6s var(--ease-bounce);
+}
+@media (hover: hover) {
+  .lift:hover { translate: 0 -5px; rotate: -1deg; }
+}
+.photo {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #000;
+  border-radius: var(--r-tile);
+  background: var(--violet-soft);
+  rotate: var(--tilt, 0deg);
+}
+/* Tilted like a sticker; straightens on hover */
+.tilt {
+  rotate: var(--tilt, 0deg);
+  transition: rotate 0.6s var(--ease-bounce), scale 0.6s var(--ease-bounce);
+}
+@media (hover: hover) {
+  .tilt:hover { rotate: 0deg; scale: 1.03; }
+}
+
+.sticker {
+  rotate: var(--tilt, 0deg);
+  animation: wobble 5s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%, 100% { rotate: calc(var(--tilt, 0deg) - 4deg); }
+  50% { rotate: calc(var(--tilt, 0deg) + 4deg); }
+}
+
+.select-chevron {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 18px;
+}
+
+/* Link underline that wipes in */
+.wipe {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
+  transition: background-size 0.4s var(--ease);
+}
+.wipe:hover { background-size: 100% 2px; }
+
+/* ───────── Motion ───────── */
+.reveal {
+  opacity: 0;
+  translate: 0 2.5rem;
+  scale: 0.96;
+  transition: opacity 0.3s linear, translate 0.85s var(--ease-bounce), scale 0.85s var(--ease-bounce);
+}
+.reveal.in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 2rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+.rise { animation: rise 0.85s var(--ease-bounce) both; }
+
+@keyframes pop {
+  from { scale: 0.2; rotate: calc(var(--tilt, 0deg) - 90deg); opacity: 0; }
+  to { scale: 1; rotate: var(--tilt, 0deg); opacity: 1; }
+}
+.pop { animation: pop 0.75s var(--ease-bounce) both; }
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-track.rev { animation-direction: reverse; }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 24s linear infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; translate: none; scale: 1; transition: none; }
+  .rise, .pop, .wordmark > span, .sticker, .marquee-track, .spin-slow { animation: none; }
+  .btn__face, .lift, .tilt { transition: none; }
+  .btn:hover .btn__front { rotate: none; translate: none; opacity: 0; }
+  .btn:hover .btn__back { rotate: none; translate: none; opacity: 1; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
